@@ -23,6 +23,7 @@ async function setupOffline() {
       await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
       if (!sessionStorage.getItem('reloaded')) { sessionStorage.setItem('reloaded', '1'); location.reload(); return; }
     }
+    navigator.serviceWorker.addEventListener('controllerchange', () => offlineMsg('An update to the app is ready. Close the app and open it again to use it.'));
     reg.update().catch(() => {});
   } catch (e) { log('Offline setup failed: ' + e.message); }
   log(`Multi-threading ${self.crossOriginIsolated ? 'available' : 'not available'}.`);
@@ -108,6 +109,7 @@ function envelope(a44) {
 }
 
 // ================= home: record, import, list =================
+let lastSet = 'tk'; // the model chosen most recently, preselected for new takes
 let rec = null;
 const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 $('recBtn').onclick = async () => {
@@ -128,12 +130,10 @@ async function stopRec() {
   const take = await newTake(a44, 'Take ' + new Date().toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
   $('recState').textContent = 'Ready to record';
   await openTake(take.id);
-  const auto = $('autoModel').value;
-  if (auto !== 'none') { setActive(auto); transcribe(); }
 }
 async function newTake(a44, name) {
   const bpm = clampBpm(+$('bpmNext').value);
-  const take = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name, created: Date.now(), dur: a44.length / 44100, bpm, notes: { tk: null, bp: null }, active: 'tk', bpOpts: { ...BP_DEFAULTS } };
+  const take = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), name, created: Date.now(), dur: a44.length / 44100, bpm, notes: { tk: null, bp: null }, active: lastSet, bpOpts: { ...BP_DEFAULTS } };
   await db.putAudio(take.id, a44); await db.putTake(take);
   return take;
 }
@@ -145,7 +145,6 @@ $('importFile').onchange = async e => {
 const clampBpm = v => Math.max(30, Math.min(300, Math.round(v) || 120));
 document.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => { $('bpmNext').value = clampBpm(+$('bpmNext').value + +b.dataset.bpm); db.setSetting('bpm', +$('bpmNext').value); });
 $('bpmNext').onchange = () => { $('bpmNext').value = clampBpm(+$('bpmNext').value); db.setSetting('bpm', +$('bpmNext').value); };
-$('autoModel').onchange = () => db.setSetting('autoModel', $('autoModel').value);
 
 async function renderTakes() {
   const takes = await db.listTakes(), ul = $('takes'); ul.textContent = '';
@@ -197,8 +196,9 @@ function setActive(set, quiet) {
   document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.set === set)));
   $('bpPanel').hidden = set !== 'bp';
   roll.setNotes(E.take.notes[set] || [], otherNotes());
-  $('runBtn').textContent = E.take.notes[set] ? 'Transcribe again' : 'Transcribe';
-  if (!quiet) save();
+  const name = set === 'tk' ? 'Transkun' : 'Basic Pitch';
+  $('runBtn').textContent = (E.take.notes[set] ? 'Transcribe again with ' : 'Transcribe with ') + name;
+  if (!quiet) { save(); lastSet = set; db.setSetting('lastSet', set); }
   if (E.playing) restartSynth();
 }
 document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => setActive(b.dataset.set));
@@ -396,7 +396,7 @@ function alertBox(text) { $('dlgText').textContent = text; $('dlg').hidden = fal
 // ================= start =================
 (async () => {
   $('bpmNext').value = await db.getSetting('bpm', 120);
-  $('autoModel').value = await db.getSetting('autoModel', 'tk');
+  lastSet = await db.getSetting('lastSet', 'tk');
   $('voice').value = await db.getSetting('voice', 'piano');
   roll.snapDiv = await db.getSetting('snap', 0); $('snap').value = roll.snapDiv;
   if (location.hash === '#take') history.replaceState(null, '', location.pathname);

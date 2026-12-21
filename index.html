@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Piano Transcriber</title>
+<meta name="description" content="Record piano, turn it into notes on an editable piano roll, and export MIDI. Works offline.">
+<meta name="theme-color" content="#141517">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Transcriber">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============ takes ============ -->
+<div id="home" class="view">
+  <header class="bar"><h1>Piano Transcriber</h1></header>
+  <main class="pad">
+    <section class="card rec">
+      <button id="recBtn" class="recbtn" aria-label="Record"><span></span></button>
+      <div class="recside">
+        <div id="recState" class="big">Ready to record</div>
+        <div class="meter"><i id="meter"></i></div>
+        <label class="row tempo">Tempo
+          <button class="sm" data-bpm="-1" aria-label="Slower">−</button>
+          <input id="bpmNext" type="number" inputmode="numeric" min="30" max="300" value="120" aria-label="Tempo in BPM">
+          <button class="sm" data-bpm="1" aria-label="Faster">+</button> BPM
+        </label>
+      </div>
+    </section>
+    <div class="row gap">
+      <label class="btn file">Import audio<input id="importFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.caf,.aif,.aiff"></label>
+      <label class="row small">After recording, transcribe with
+        <select id="autoModel"><option value="tk">Transkun</option><option value="bp">Basic Pitch</option><option value="none">Nothing</option></select>
+      </label>
+    </div>
+    <section id="offline" class="card small"></section>
+    <h2>Takes</h2>
+    <ul id="takes" class="takes"></ul>
+    <p id="noTakes" class="mute">No takes yet. Tap the red button and play.</p>
+  </main>
+</div>
+
+<!-- ============ editor ============ -->
+<div id="editor" class="view" hidden>
+  <header class="bar">
+    <button id="backBtn" class="link">‹ Takes</button>
+    <input id="takeName" class="title" aria-label="Take name">
+    <button id="exportBtn" class="link strong">MIDI</button>
+  </header>
+  <div class="ed">
+    <div class="row gap modelrow">
+      <div class="seg" role="radiogroup" aria-label="Note set">
+        <button data-set="tk" role="radio">Transkun</button><button data-set="bp" role="radio">Basic Pitch</button>
+      </div>
+      <button id="runBtn" class="btn">Transcribe</button>
+      <label class="row small"><input id="overlay" type="checkbox" checked> Show other</label>
+    </div>
+    <div id="runState" class="small mute"><span id="runText"></span><div class="prog"><i id="runBar"></i></div></div>
+    <details id="bpPanel" class="card small">
+      <summary>Basic Pitch settings</summary>
+      <div id="bpCtl" class="ctl"></div>
+      <div class="row gap"><button id="bpReset" class="btn sm">Reset to defaults</button><span class="mute">Changing a setting rebuilds the Basic Pitch notes; Undo brings back your edits.</span></div>
+    </details>
+    <div class="rollwrap"><canvas id="roll"></canvas></div>
+    <div class="row tools">
+      <div class="seg" role="radiogroup" aria-label="Tool">
+        <button data-tool="select" role="radio">Select</button><button data-tool="draw" role="radio">Draw</button><button data-tool="erase" role="radio">Erase</button>
+      </div>
+      <button id="delBtn" class="btn sm" disabled>Delete</button>
+      <button id="undoBtn" class="btn sm" disabled aria-label="Undo">↶</button>
+      <button id="redoBtn" class="btn sm" disabled aria-label="Redo">↷</button>
+      <select id="snap" aria-label="Snap to grid"><option value="0">No snap</option><option value="4">Snap ¼</option><option value="8">Snap ⅛</option><option value="16">Snap 1/16</option><option value="32">Snap 1/32</option></select>
+      <button id="zOut" class="btn sm" aria-label="Zoom out">−</button><button id="zIn" class="btn sm" aria-label="Zoom in">+</button>
+    </div>
+    <div id="selInfo" class="small mute">&nbsp;</div>
+    <div class="row transport">
+      <button id="homeBtn" class="btn sm" aria-label="Back to start">⏮</button>
+      <button id="playBtn" class="btn play">Play</button>
+      <span id="clock" class="clock">0:00.0</span>
+      <label class="row small">Tempo <input id="bpm" type="number" inputmode="numeric" min="30" max="300" aria-label="Take tempo in BPM"></label>
+    </div>
+    <div class="mix">
+      <span class="small">Recording</span><input id="mix" type="range" min="0" max="100" value="50" aria-label="Mix between recording and notes"><span class="small">Notes</span>
+      <select id="voice" aria-label="Sound"></select>
+    </div>
+    <details class="card small"><summary>Details</summary><pre id="log"></pre></details>
+  </div>
+</div>
+
+<!-- in-app confirm dialog -->
+<div id="dlg" class="dlg" hidden><div class="dlgbox"><p id="dlgText"></p><div class="row gap end"><button id="dlgNo" class="btn">Cancel</button><button id="dlgYes" class="btn danger">Delete</button></div></div></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

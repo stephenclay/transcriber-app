@@ -44,10 +44,19 @@
 
 <!-- ============ editor ============ -->
 <div id="editor" class="view" hidden>
-  <header class="bar">
-    <button id="backBtn" class="link">‹ Takes</button>
-    <input id="takeName" class="title" aria-label="Take name">
-    <button id="exportBtn" class="link strong">MIDI</button>
+  <header class="bar edbar">
+    <div class="row toprow">
+      <button id="backBtn" class="link">‹ Takes</button>
+      <input id="takeName" class="title" aria-label="Take name">
+      <button id="exportBtn" class="link strong">MIDI</button>
+    </div>
+    <div class="row transport">
+      <button id="homeBtn" class="btn sm" aria-label="Back to start">⏮</button>
+      <button id="playBtn" class="btn play">Play</button>
+      <span id="clock" class="clock">0:00.0</span>
+      <input id="mix" class="mixtop" type="range" min="0" max="100" value="50" aria-label="Mix: left is your recording, right is the notes">
+    </div>
+    <div class="mixlabels small mute"><span>Recording</span><span>Notes</span></div>
   </header>
   <div class="ed">
     <div class="row gap modelrow">
@@ -75,15 +84,9 @@
       <button id="zOut" class="btn sm" aria-label="Zoom out">−</button><button id="zIn" class="btn sm" aria-label="Zoom in">+</button>
     </div>
     <div id="selInfo" class="small mute">&nbsp;</div>
-    <div class="row transport">
-      <button id="homeBtn" class="btn sm" aria-label="Back to start">⏮</button>
-      <button id="playBtn" class="btn play">Play</button>
-      <span id="clock" class="clock">0:00.0</span>
-      <label class="row small">Tempo <input id="bpm" type="number" inputmode="numeric" min="30" max="300" aria-label="Take tempo in BPM"></label>
-    </div>
-    <div class="mix">
-      <span class="small">Recording</span><input id="mix" type="range" min="0" max="100" value="50" aria-label="Mix between recording and notes"><span class="small">Notes</span>
-      <select id="voice" aria-label="Sound"></select>
+    <div class="row gap">
+      <label class="row small">Tempo <input id="bpm" type="number" inputmode="numeric" min="30" max="300" aria-label="Take tempo in BPM"> BPM</label>
+      <label class="row small">Sound <select id="voice" aria-label="Sound"></select></label>
     </div>
     <details class="card small"><summary>Details</summary><pre id="log"></pre></details>
   </div>

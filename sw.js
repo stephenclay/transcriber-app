@@ -1,7 +1,7 @@
 // Offline support: serves the app and its models from the phone once downloaded.
 // It also adds the two headers that let the transcription use several processor cores
 // (GitHub Pages can't send them itself).
-const SHELL = 'shell-v2';     // bump when app code changes
+const SHELL = 'shell-v3';     // bump when app code changes
 const MODELS = 'models-v1';   // bump only when model files change (they are large)
 const SHELL_FILES = [
   './', 'index.html', 'app.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
